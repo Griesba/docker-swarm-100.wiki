@@ -36,3 +36,7 @@ connect to drupal
 With your browser, go to http://192.168.99.103:80/, select postgresSql as database and fill the form according to information used to create postgres service. In this case for instance, we used:  
 database name: psql  password: mypass  host: psql  port: 54default one (depend if database is postgresSql or Mysql)  
 
+Routin Mesh  
+It is the routes ingress (incoming) packet for a service to a proper task. It span all nodes in swarm and used VIPS from Linuz Kernel. It is a load balancer of the Swarm services across their tasks. It works two ways:
+# container-to-container in a Overlay network (user VIP (virtual IP))
+# External traffic incoming to published ports (all nodes listen)

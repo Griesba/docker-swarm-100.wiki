@@ -35,3 +35,4 @@ Whatch change every 2 second (linux only)
 connect to drupal
 With your browser, go to http://192.168.99.103:80/, select postgresSql as database and fill the form according to information used to create postgres service. In this case for instance, we used:  
 database name: psql  password: mypass  host: psql  port: 54default one (depend if database is postgresSql or Mysql)  
+

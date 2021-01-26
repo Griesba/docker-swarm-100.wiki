@@ -19,9 +19,18 @@ Create a service with postgres in mydrupal network
 Creation verification  
 `docker service ls`  
 
+
+
 Service status  
 `docker service ps psql`  
 
 Display container logs  
-`docker container logs <name of the container>`
-get the name from docker container ls
+`docker container logs <name of the container>`  
+get the name from docker container ls  
+
+Whatch change every 2 second (linux only)
+`watch docker service ls`
+
+connect to drupal
+With your browser, go to http://192.168.99.103:80/, select postgresSql as database and fill the form according to information used to create postgres service. In this case for instance, we used:  
+database name: psql  password: mypass  host: psql  port: 54default one (depend if database is postgresSql or Mysql)  

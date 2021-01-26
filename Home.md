@@ -36,7 +36,16 @@ connect to drupal
 With your browser, go to http://192.168.99.103:80/, select postgresSql as database and fill the form according to information used to create postgres service. In this case for instance, we used:  
 database name: psql  password: mypass  host: psql  port: 54default one (depend if database is postgresSql or Mysql)  
 
-Routin Mesh  
+Routing Mesh  
 It is the routes ingress (incoming) packet for a service to a proper task. It span all nodes in swarm and used VIPS from Linuz Kernel. It is a load balancer of the Swarm services across their tasks. It works two ways:
-# container-to-container in a Overlay network (user VIP (virtual IP))
-# External traffic incoming to published ports (all nodes listen)
+- container-to-container in a Overlay network (user VIP (virtual IP))
+- External traffic incoming to published ports (all nodes listen)  
+Routing Mesh is stateless locadbalancing and is OSI layer 3 (TCP), not layer 4(DNS). If you do care about session, cache ... you need overcome these limitation by using tools like: Nginx, HAProxy or Docker Enterprise Editon, which comes with build-in L4 web proxy.
+
+Create elasticsearch service with 3 replicas on port 9200  
+elasticsearch is a database accessible with json web api, easy to curl
+`docker service create --name search --replicas 3 -p 9200:9200 elasticsearch:2`  
+
+To get elasticsearch basic info  
+`curl 192.168.99.103:9200`  
+query that several time and you will have different info based on replicas

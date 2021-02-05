@@ -10,7 +10,7 @@ I recommend you use the service create  command below to run the visualizer.
 
 `docker service create --name=viz --publish=8080:8080/tcp --constraint=node.role==manager --mount=type=bind,src=/var/run/docker.sock,dst=/var/run/docker.sock bretfisher/visualizer ` 
 
-An overlay multo-host network is used for container-to-container traffic inside a singgle Swarm. IPSec encryption can be enabled on the network. Each service can be connected to multiple networks.
+An overlay multi-host network is used for container-to-container traffic inside a single Swarm. IPSec encryption can be enabled on the network. Each service can be connected to multiple networks.
 create an overlay network called mydrupal
 `docker network create --driver overlay mydrupal`
 

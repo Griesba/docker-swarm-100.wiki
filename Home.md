@@ -1,5 +1,16 @@
 Welcome to the docker-swarm-100 wiki!
 
+Create node with docker-machine command
+docker-machine create node1 (create vm with busy box)
+
+docker-machine ssh node1 (connect to the machine in ssh mode)
+
+docker-machine env node1
+
+Another option is to use play-with-docker.com
+
+You can user online plateform to create you node. At this point you need to install docker whith script you can found here get.docker.com
+
 Activate swarm  
 type 'docker info' 
 if you see swarm disable in the info then

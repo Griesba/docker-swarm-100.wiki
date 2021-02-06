@@ -9,12 +9,12 @@ docker-machine env node1
 
 Another option is to use www.play-with-docker.com which allows user to run Docker commands online for free but limited time session.
 
-You can user online plateform to create you node. At this point you need to install docker whith script you can found here get.docker.com
+You can use online plateform to create your node. At this point you need to install docker whith script you can found here get.docker.com
 
 once connected with ssh to nod1 run
 docker swarm init (to init swarm and get join token )
 
-if ip add is requested: docker swarm init --advertise-addr
+if IP address is requested: docker swarm init --advertise-addr
 
 copy join command and paste it to node2
 
@@ -29,7 +29,7 @@ docker service create --replicas 3 alpine ping 8.8.8.8
 test with : docker service ls
 docker serice ps
 
-Activate swarm  
+#### Activate swarm  
 type 'docker info' 
 if you see swarm disable in the info then
 type 'docker swarm init' to init swarm  

@@ -1,6 +1,7 @@
 Welcome to the docker-swarm-100 wiki!
 
 For testing purpose we can use www.play-with-docker.com which allows user to run Docker commands online for free but with limited time.
+You can use online plateform to create your node. At this point you need to install docker whith script you can found here get.docker.com
 
 Create node with docker-machine command (create vm with busy box)
 `docker-machine create node1`
@@ -11,10 +12,7 @@ connect to the machine in ssh mode
 docker-machine env node1
 
 
-
-You can use online plateform to create your node. At this point you need to install docker whith script you can found here get.docker.com
-
-once connected with ssh to nod1 run
+once connected with ssh to node1 run
 docker swarm init (to init swarm and get join token )
 
 if IP address is requested: docker swarm init --advertise-addr

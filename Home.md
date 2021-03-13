@@ -127,14 +127,14 @@ docker secret inspect psql_user
  Connect interactively with bash to a service
  `docker exec -it $(docker ps -q -f name=psql) bash`
 
- ### Show logs 
+ Show logs 
  `docker logs $(docker ps -q -f name=psql)`
 
 - Remove a secret
  `docker service update --secret=rm`
  this will stop the contaner an re-create it
 
- Secrets with stack
+ - Secrets with stack  
  See secrets-sample-2 folder for files source
  `docker service create --name search --replicas 3 -p 9200:9200 elasticsearch:2`
  docker-compose.yml
@@ -201,3 +201,71 @@ docker service create --name s1 -e POSTGRES_PASSWORD=mysecretpassword postgres
 
 Creating service with healh check. The service will start only after the first healthcheck is executed.
 `docker service create --name s2 -e POSTGRES_PASSWORD=mysecretpassword --health-cmd="pg_isready -U postgres || exit 1" postgres`
+
+###How controllers get place over orchestrator
+3 node swarm for this section, with 1 manager and 2 workers
+clean out all stack/services/container/volumes/networks exepts Swarm Visualizer
+
+- run nginx on worker
+docker service create --name app1 --constraint node.role==worker nginx
+
+- run nginx on manager: remove app1 constraint and add new one
+docker service update --constraint-rm node.role==worker --constraint-add node.role==manager app1
+
+- add label to one node 
+docker node update --label-add dmz=true node2
+
+- forcing the creation of 2 container on node with label dmz=true
+docker service create --name dmz-nginx --constraint node.labels.dmz==true --replicas 2 nginx
+- Service constraine in Stack files
+Deploy mysql only on a node with label disk == ssd
+`version: "3.1"`
+`services:`
+	`db:`
+		`image: mysql:5.7`
+		`deploy:`
+			`placement:`
+				`constraints:`
+					`- node.labels.disk == ssd`
+
+- remove the dmz-nginx service
+`docker service rm app1 dmz-nginx`
+`docker node update --label-rm dmz node2`
+
+###Service Mode
+create containers in each node (global mode)
+docker service create --mode=global --name test1 nginx
+
+create containers in each node (global mode) but not on manager 
+`docker service create --mode=global --name test1 --constraint=node.role==worker nginx`
+
+exemple of Serice Modes in Stack Files
+`version: "3.1"`
+`services:`
+	`web:`
+		`image: nginx`
+		`deploy:`
+			`mode:global`
+
+- Add label to nodes  
+	`docker node update --label-add azone=1 node1`
+	`docker node update --label-add azone=2 node2`
+	`docker node update --label-add azone=2 node3`
+
+	`docker service create --placement-pref=spread=node.labels.azone --replicas=2 --name webapp1 nginx`
+
+	`docker service create --placement-pref=spread=node.labels.azone --replicas=2 --name webapp2 nginx`
+
+- remove placement pref
+	`docker service update --force --placement-pref-rm spread=node.labels.azone webapp1`
+
+	scare out webservice2 to 8 replicas
+	`docker serivce scale webapp2=8`  
+
+The constraint override the placement preference. 
+In this case with constraint is set to deploy container on worker only 
+A preference is not a requirement. If we need to make it a requirement we need to make it a constraint
+	`docker service update --constraint-add node.role==worker webapp2`
+
+	- remove label
+	docker node update --label-rm=azone node1

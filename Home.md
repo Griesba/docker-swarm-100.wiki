@@ -113,13 +113,13 @@ Example of stack compose file: https://github.com/Griesba/udemy-docker-mastery/b
 list all service s with replicas
 `docker stack services voteapp` 
 
-Using secrets
-docker secret creat sql_user psql_user.txt
+###Using secrets
+`docker secret creat sql_user psql_user.txt`
 echo "myDBPassword" | docker secret create psql_pass -
 docker secret ls
 docker secret inspect psql_user
 
-create service with secret
+- create service with secret
 `docker service create --name psql --secret psql_user --secret psql_pass -e POSTGRES_PASSWORD_FILE=/run/secrets/psql_pass -e POSTGRES_USER_FILE=/run/secrets/psql_user postgres`
 
  `docker service ps psql`
@@ -127,11 +127,11 @@ create service with secret
  Connect interactively with bash to a service
  `docker exec -it $(docker ps -q -f name=psql) bash`
 
- Show logs 
+ ### Show logs 
  `docker logs $(docker ps -q -f name=psql)`
 
-Remove a secret
- `docekr service update --secret=rm`
+- Remove a secret
+ `docker service update --secret=rm`
  this will stop the contaner an re-create it
 
  Secrets with stack
@@ -144,3 +144,60 @@ Remove a secret
 
  `echo "s3cret" | docker secret create psql-pw -`
  `docker stact ps drupal`
+ 
+
+### Docker compose (folder udemy-docker-mastery/secrets-sample-2)
+ docker-compose is not a dev tools, it is builded for development
+using files in the folder secrets-sample-2, run the command
+ `docker-compose up -d`
+ and then  
+ `docker-compose exec psql cat /run/secrets/psql_user`
+The take-away note is that we have been able to load file-base secret with docker-compose like mounting a volume.
+And now we are able to display it with cat command.
+
+### Docker compose (folder udemy-docker-mastery/swarm-stack-3)
+Launch several docker compose files together
+the file with extention `.override.yml` get took up automatically by docker-compose.
+ So when we run  `docker-compose up -d` compse will first run docker-compose.yml and then docker-compose.override.yml
+ You can inspect the created image to see all created Mounts created.
+ 
+ start a docker compose with custom file name using -f option
+ In a second time, we want to compose a configuration without mount bind. Let's do that with docker-compose.test.yml where there is no mount point because they will be throw away after the CI run. 
+ `docker-compose -f docker-compose.yml -f docker-compose.test.yml up -d`
+ As a result, after running inspection you will notice that the Mount aray is empty.
+ 
+ Stop docker compose
+ `docker-compose down`
+ 
+ Compose is a dev tool, we connot use it in prod. Instead we can use config option to create new file that will be use in replacement. By running the following command we will generate the equivalent config for prod. The output is writed in output.yml file.
+ `docker-compose -f docker-compose.yml -f docker-compose.prod.yml config > output.yml`
+
+ ### Service update
+ Provides rolling replacement of tasks/container in a service. Limit downtime. Will replace containers for most changes. 
+ docker service create -p 8088:80 --name web nginx:1.13.7
+ docker service ls
+scale to 5 replicas
+ `docker service scale web=5`
+
+ Changing the image version of nginx web service
+ `docker service update --image nginx:1.13.6 web`
+
+ Changing port, it is not a direct change but a add and remove
+ `docker service update --publish-rm 8088 --publish-add 9090:80`
+Force an update of an service, without changing anything in the service (rebalancing)
+ `docker service update --force web`
+
+
+### Healthchecks in dockerfile
+docker container run --name p1 -e POSTGRES_PASSWORD=mysecretpassword -d postgres
+
+create container with health check
+`docker container run --name p2 -e POSTGRES_PASSWORD=mysecretpassword -d --health-cmd="pg_isready -U postgres || exit 1" postgres`
+
+Pour voir l'output du healthcheck il faut executer un inspect et lire la partie "Health". Ainsi peut voir combien de fois et quand (chaque 30 sec par defaut) le healthcheck s'est executé.
+
+Creating service without healthcheck
+docker service create --name s1 -e POSTGRES_PASSWORD=mysecretpassword postgres
+
+Creating service with healh check. The service will start only after the first healthcheck is executed.
+`docker service create --name s2 -e POSTGRES_PASSWORD=mysecretpassword --health-cmd="pg_isready -U postgres || exit 1" postgres`

@@ -268,4 +268,60 @@ A preference is not a requirement. If we need to make it a requirement we need t
 	`docker service update --constraint-add node.role==worker webapp2`
 
 	- remove label
-	docker node update --label-rm=azone node1
+	docker node update --label-rm=azone node1 
+
+### Node availability  
+  * create 4 nodes
+  docker service create --name wevapp1 --replicas 4 nginx
+  
+  * if we pause node2 it has no impact as node2 doesn't has any work yet
+  docker node update --availability=pause node2
+  
+  * if we update service by adding more replicas, no new replicas will be added to node2
+  docker service update --replicas=8 wevapp1
+  
+  
+  * if we set back node2 to active, swarm doesn't rebalance automatically
+  docker node update --availability=active node2
+  
+  
+  * if we drain node3 all replicas will move to node1 and node2
+  docker node update --availability=drain node3
+  
+  easiet way to fully rebalance is to  update the service in a minor way like add a container label
+ 
+### Resourse requirement
+Exemples:
+	- reserve CPU and memory
+		docker service create --reserve-memory 800M --reserve-cpu 1 mysql
+		 this is actualy telling to swarm to set all CPU cycle to our service, that is impossble because the orchestrator need part of the CPU to do this change, so this wont be possible
+		
+	- limit CUP and memory
+		docker service create --limit-memory 150M --limit-cpu .25 nginx
+	
+	- service update is the same
+	- Remove them with update to 0
+		docker service update --limit-memory 0 --limit-cpu 0 myservice
+		
+	
+	Let's ask swarm to create a service with 800M of memory
+		docker service create --reserve-memory 800M --name 800 nginx
+
+	If we then ask for the creation of 4 service with 300M of memory the will be balanced on the two remaining nodes as the first node memory is 80% used (800M/1000M). 
+		docker serice create --replicas 4 --reserve-memory 300M --name 300 nginx
+  
+	change reservation to 0 on 800, swarm will not do rebalance but we have more space available on the node now
+		docker serice update --reserve-memory 0 800
+		
+	We don't have single node with 8 CPU , so swam is goind to wait forever before it can schedule the following command. 
+		docker service create --reserve-cpu 8 --name 8 nginx
+		
+	Test to see the error messge, how swarm is trying to schedule	
+		docker service ps 8
+		
+	
+	testing tools user stress command to user a full 256m of ram in the image.
+	swarm will fail to schedule this because there is no enough space available for 256m of ram. Each enough memory is not found it will kill itself and keep trying. run ps to see error history
+		docker service create --limit-memory 100M --name 100 bretfisher/stress:256m
+	
+	

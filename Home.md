@@ -55,7 +55,7 @@ Creation verification
 
 
 
-Service status  
+### Service status  
 `docker service ps psql`  
 
 Display container logs  
@@ -69,7 +69,7 @@ connect to drupal
 With your browser, go to http://192.168.99.103:80/, select postgresSql as database and fill the form according to information used to create postgres service. In this case for instance, we used:  
 database name: psql  password: mypass  host: psql  port: 54default one (depend if database is postgresSql or Mysql)  
 
-Routing Mesh  
+### Routing Mesh  
 It is the routes ingress (incoming) packet for a service to a proper task. It span all nodes in swarm and used VIPS from Linux Kernel. It is a load balancer of the Swarm services across their tasks. It works in two ways:
 - container-to-container in an Overlay network (user VIP (virtual IP))
 - External traffic incoming to published ports (all nodes listen)  
@@ -172,19 +172,19 @@ the file with extention `.override.yml` get took up automatically by docker-comp
  Compose is a dev tool, we connot use it in prod. Instead we can use config option to create new file that will be use in replacement. By running the following command we will generate the equivalent config for prod. The output is writed in output.yml file.
  `docker-compose -f docker-compose.yml -f docker-compose.prod.yml config > output.yml`
 
- ### Service update
+### Service update
  Provides rolling replacement of tasks/container in a service. Limit downtime. Will replace containers for most changes. 
- docker service create -p 8088:80 --name web nginx:1.13.7
- docker service ls
-scale to 5 replicas
+ `docker service create -p 8088:80 --name web nginx:1.13.7`  
+ `docker service ls`  
+- scale to 5 replicas
  `docker service scale web=5`
 
- Changing the image version of nginx web service
+ - Changing the image version of nginx web service
  `docker service update --image nginx:1.13.6 web`
 
- Changing port, it is not a direct change but a add and remove
+ - Changing port, it is not a direct change but a add and remove
  `docker service update --publish-rm 8088 --publish-add 9090:80`
-Force an update of an service, without changing anything in the service (rebalancing)
+- Force an update of an service, without changing anything in the service (rebalancing)
  `docker service update --force web`
 
 
@@ -213,21 +213,21 @@ docker service create --name app1 --constraint node.role==worker nginx
 docker service update --constraint-rm node.role==worker --constraint-add node.role==manager app1
 
 - add label to one node 
-docker node update --label-add dmz=true node2
+`docker node update --label-add dmz=true node2`
 
 - forcing the creation of 2 container on node with label dmz=true
 	`docker service create --name dmz-nginx --constraint node.labels.dmz==true --replicas 2 nginx`
 - Service constraint in Stack files  
 	Deploy mysql only on a node with label `disk == ssd`  
 <pre>
-`version: "3.1"`  
-`services:`  
-	`db:`  
-		`image: mysql:5.7`  
-		`deploy:`  
-			`placement:`  
-				`constraints:`  
-					`- node.labels.disk == ssd`  
+version: "3.1"
+services:
+	db:
+		image: mysql:5.7
+		deploy:
+			placement:
+				constraints:
+					- node.labels.disk == ssd
 </pre>
 - remove the dmz-nginx service
 `docker service rm app1 dmz-nginx`
@@ -240,7 +240,7 @@ docker service create --mode=global --name test1 nginx
 create containers in each node (global mode) but not on manager 
 `docker service create --mode=global --name test1 --constraint=node.role==worker nginx`
 
-exemple of Serice Modes in Stack Files
+exemple of Service Modes in Stack Files
 `version: "3.1"`
 `services:`
 	`web:`

@@ -219,15 +219,16 @@ docker node update --label-add dmz=true node2
 	`docker service create --name dmz-nginx --constraint node.labels.dmz==true --replicas 2 nginx`
 - Service constraint in Stack files  
 	Deploy mysql only on a node with label `disk == ssd`  
-`version: "3.1"`
-`services:`
-	`db:`
-		`image: mysql:5.7`
-		`deploy:`
-			`placement:`
-				`constraints:`
-					`- node.labels.disk == ssd`
-
+<pre>
+`version: "3.1"`  
+`services:`  
+	`db:`  
+		`image: mysql:5.7`  
+		`deploy:`  
+			`placement:`  
+				`constraints:`  
+					`- node.labels.disk == ssd`  
+</pre>
 - remove the dmz-nginx service
 `docker service rm app1 dmz-nginx`
 `docker node update --label-rm dmz node2`

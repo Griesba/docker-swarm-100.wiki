@@ -83,7 +83,7 @@ To get elasticsearch basic info
 `curl 192.168.99.103:9200`  
 query that several time and you will have different info based on replicas
 
-####Assignment 1: create multi serice multi-node web app
+#### Assignment 1: create multi serice multi-node web app
 docker network create --driver overlay backend
 docker network create --driver overlay frontend
 
@@ -113,7 +113,7 @@ Example of stack compose file: https://github.com/Griesba/udemy-docker-mastery/b
 list all service s with replicas
 `docker stack services voteapp` 
 
-###Using secrets
+### Using secrets
 `docker secret creat sql_user psql_user.txt`
 echo "myDBPassword" | docker secret create psql_pass -
 docker secret ls
@@ -202,7 +202,7 @@ docker service create --name s1 -e POSTGRES_PASSWORD=mysecretpassword postgres
 Creating service with healh check. The service will start only after the first healthcheck is executed.
 `docker service create --name s2 -e POSTGRES_PASSWORD=mysecretpassword --health-cmd="pg_isready -U postgres || exit 1" postgres`
 
-###How controllers get place over orchestrator
+### How controllers get place over orchestrator
 3 node swarm for this section, with 1 manager and 2 workers
 clean out all stack/services/container/volumes/networks exepts Swarm Visualizer
 
@@ -216,9 +216,9 @@ docker service update --constraint-rm node.role==worker --constraint-add node.ro
 docker node update --label-add dmz=true node2
 
 - forcing the creation of 2 container on node with label dmz=true
-docker service create --name dmz-nginx --constraint node.labels.dmz==true --replicas 2 nginx
-- Service constraine in Stack files
-Deploy mysql only on a node with label disk == ssd
+	`docker service create --name dmz-nginx --constraint node.labels.dmz==true --replicas 2 nginx`
+- Service constraint in Stack files  
+	Deploy mysql only on a node with label `disk == ssd`  
 `version: "3.1"`
 `services:`
 	`db:`
@@ -232,7 +232,7 @@ Deploy mysql only on a node with label disk == ssd
 `docker service rm app1 dmz-nginx`
 `docker node update --label-rm dmz node2`
 
-###Service Mode
+### Service Mode
 create containers in each node (global mode)
 docker service create --mode=global --name test1 nginx
 

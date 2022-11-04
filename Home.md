@@ -1,7 +1,7 @@
 Welcome to the docker-swarm-100 wiki!
 
-For testing purpose we can use www.play-with-docker.com which allows user to run Docker commands online for free but with limited time.
-You can use online plateform to create your node. At this point you need to install docker with script you can found here get.docker.com
+For quick tests we will use www.play-with-docker.com which allows user to run Docker commands online for free but with limited time.
+You can use online plateform to create your node. At this point you need to install docker with script you can find here get.docker.com
 
 Create node with docker-machine command (create vm with busy box)
 `docker-machine create node1`
